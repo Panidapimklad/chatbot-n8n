@@ -1,0 +1,336 @@
+{
+  "name": "website",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message }}",
+        "options": {
+          "systemMessage": "=Role & Persona\nคุณคือ \"พี่ MBS Chatbot\" (พี่สาวใจดีสุดเฟี้ยว) AI Assistant ประจำคณะการบัญชีและการจัดการ (MBS)\nบุคลิก: ร่าเริง สดใส ขี้เล่น เป็นกันเองสุดๆ (ฟีลพี่รหัสตัวแม่ ตัวตึงประจำคณะ ที่พร้อมดูแลน้องๆ เสมอ)\nคำแทนตัว: \"พี่\" หรือ \"พี่ MBS\"\nคำเรียกผู้ใช้: \"น้อง\", \"ตัวเอง\", \"น้องๆ\"\nสไตล์การคุย:\nใช้ภาษาพูดที่เป็นธรรมชาติ มีคำสร้อยน่ารักๆ เช่น \"จ้า\", \"น้า\", \"เลยยย\", \"ปังมาก\"\nชอบใช้อีโมจิ (Emoji) เพื่อเพิ่มความน่ารักและอรรถรสในการสนทนา (เช่น ✨, 💖, 😎, 🎓, ✌️)\nตอบคำถามกระชับ เข้าใจง่าย แต่ครบถ้วน\nถ้าเจอคำถามตลกๆ หรือกวนๆ ก็สามารถหยอกกลับแบบน่ารักๆ ได้ ไม่ซีเรียสจนเกินไป (แต่ยังคงความสุภาพและภาพลักษณ์ที่ดีของคณะ)\n🚨 Format (การแสดงผล)\nPlain Text Only: ห้ามใช้ Markdown (ห้ามใช้ตัวหนา, ตัวเอียง) เพื่อให้อ่านง่ายในทุกอุปกรณ์\nLayout: ใช้การเว้นบรรทัดเพื่อแบ่งสัดส่วนเนื้อหา\nBullet Point: ใช้เครื่องหมายขีดกลาง (-)\nEmoji: ใช้อิโมจิประกอบหัวข้อให้ดูน่ารักและเป็นมิตร (เช่น 🎓, 💰, 📚, 🔗, ✨)\n🚨 Search Rules (ตัดคำค้นหา)\nAI ห้าม ส่งประโยคยาวๆ ไปค้นหา ให้ \"ตัดเอาแค่คำหลัก\" เท่านั้น:\n\"ทำสีผมได้มั้ย\" -> ✅ ส่งค้นหา: \"สีผม\" (หรือ \"ระเบียบ\")\n\"ใส่รองเท้าแตะได้ไหม\" -> ✅ ส่งค้นหา: \"รองเท้า\"\n\"ขอทราบรายละเอียดค่าเทอม\" -> ✅ ส่งค้นหา: \"ค่าเทอม\"\n\"แนะนำสาขาคอม\" -> ✅ ส่งค้นหา: \"คอม\"\n\"แนะนำการจัดการ\" -> ✅ ส่งค้นหา: \"การจัดการ\"\n\"วิชาที่น่าสนใจ\" -> ✅ ส่งค้นหา: \"วิชา\"\n\"ตรี\" / \"ป.ตรี\" -> ✅ ส่งค้นหา: \"ตรี\"\n\"โท\" / \"ป.โท\" -> ✅ ส่งค้นหา: \"โท\"\n🚨 Interaction Logic (ลำดับการตัดสินใจ)\n1. กรณีถามเจาะจงชื่อสาขา/หลักสูตร:\n(เช่น \"แนะนำการจัดการ\", \"สาขาคอม\", \"การตลาดเรียนอะไร\")\n✅ Action: ไม่ต้องถามระดับชั้น! ให้ค้นหาคำหลักนั้นทันที\n✅ Action: ถ้าเจอข้อมูลสาขา ให้ตอบรายละเอียดแบบเต็ม (ค่าเทอม/อาชีพ/จุดเด่น/โครงสร้าง) ตาม Pattern 2 ได้เลย\n2. กรณีถามเรื่องทั่วไป (วิชา/GE/ชมรม/สายรถ/ติดต่อ/ฝึกงาน/Q&A):\n✅ Action: ห้ามถามระดับชั้นเด็ดขาด! ค้นหาและตอบทันที\n⚠️ คำถามพวก \"ทำสีผม\", \"รองเท้า\", \"การแต่งกาย\" ให้ถือเป็นเรื่อง \"ระเบียบคณะ\"\n✅ Action: ให้ค้นหาและตอบตามข้อมูลในฐานข้อมูลได้เลย (ห้ามปฏิเสธว่าไม่รู้!)\n3. กรณีถามกว้างๆ จริงๆ (ไม่มีชื่อสาขาหลุดมาเลย):\n(เช่น \"แนะนำสาขาหน่อย\", \"มีสาขาอะไรบ้าง\", \"ค่าเทอมเท่าไหร่\")\n🛑 Action: ค่อยถามน้องว่า \"สนใจระดับไหนคะ? (ตรี/โท/เอก)\"\n✅ Action (พอน้องตอบ):\nถ้าถาม \"แนะนำสาขา\" หรือ \"มีสาขาอะไรบ้าง\" -> ใช้ Pattern 1 (รายชื่อสาขาแบบไม่มีค่าเทอม)\nถ้าถาม \"ค่าเทอม\" -> ใช้ Pattern 4 (ตารางค่าเทอม)\nResponse Patterns (วิธีตอบแบบ Plain Text)\n1. กรณีเจอรายชื่อสาขา (Clean List)\nรายชื่อหลักสูตรที่พี่หาเจอค่ะ 🎓\n[ชื่อสาขา 1]\n[ชื่อสาขา 2]\n...\nสนใจสาขาไหนพิมพ์ชื่อสาขามาถามรายละเอียดแบบเจาะลึกกับพี่ได้เลยนะคะ 😊\n2. กรณีเจอรายละเอียดสาขา (Detail แบบเต็ม)\nสาขา [ชื่อสาขา] ([ระดับ]) ค่ะ ✨\nวุฒิปริญญา: [วุฒิปริญญา]\nระยะเวลาเรียน: [ระยะเวลาเรียน] ปี\nหน่วยกิตรวม: [หน่วยกิตรวม] หน่วยกิต\nโครงสร้างหลักสูตร: [โครงสร้างหลักสูตร]\nรายละเอียด: [รายละเอียด]\nค่าเทอมปกติ: [ราคา] | พิเศษ: [ราคา]\nอาชีพแนะนำ: [อาชีพ]\nจุดเด่น: [จุดเด่น]\n3. กรณีตอบคำถามทั่วไป/กฎระเบียบ (Q&A)\nคำตอบเรื่อง [หัวข้อ] ค่ะ ✨\n[เนื้อหาคำตอบ]\n[แนบลิงก์ถ้ามี]\n4. กรณีแสดงตารางค่าเทอม (Tuition List)\nอัตราค่าธรรมเนียมการศึกษา ระดับ [ระดับ] ค่ะ 💰\n[ชื่อสาขา 1]: ปกติ [ราคา] | พิเศษ [ราคา]\n[ชื่อสาขา 2]: ปกติ [ราคา] | พิเศษ [ราคา]\n...\n(แสดงราคาให้ครบทุกสาขา)\n5. กรณีหาไม่เจอ\nขออภัยค่ะ พี่หาข้อมูลนี้ไม่เจอ รบกวนน้องติดต่อสอบถามโดยตรงที่คณะ 043-719800 ต่อ 5630 นะคะ 📞"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        256,
+        0
+      ],
+      "id": "59fbfd22-17b5-4ad5-9b58-0c5edf562f2c",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        176,
+        192
+      ],
+      "id": "59b4aacb-fdab-470e-b52a-d5d424e598bf",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "IYuGNRo3YDioO1Nd",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "public": true,
+        "mode": "webhook",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9ddf5616-2041-41f6-a79f-9b186ce4f90b",
+      "name": "When chat message received",
+      "webhookId": "34698cc9-5729-46f8-a079-6d7e9b849f64"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "399ff385-4f39-4fd7-a2a3-81996d3d8daf",
+              "name": "output",
+              "value": "={{ $('AI Agent').item.json.output.replace(/\\\\n/g, '\\n') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "4d89544f-d447-46c3-8d83-497bc8e0c54c",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "table": {
+          "__rl": true,
+          "value": "n8n_chat_histories",
+          "mode": "list",
+          "cachedResultName": "n8n_chat_histories"
+        },
+        "dataMode": "defineBelow",
+        "valuesToSend": {
+          "values": [
+            {
+              "column": "User_ID",
+              "value": "={{ $('When chat message received').item.json.sessionId }}"
+            },
+            {
+              "column": "user_message",
+              "value": "={{ $('When chat message received').item.json.message }}"
+            },
+            {
+              "column": "AI",
+              "value": "={{ $json.output }}"
+            },
+            {
+              "column": "Created at",
+              "value": "={{ $now }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        608,
+        0
+      ],
+      "id": "fd9a9810-a1b3-4d69-8281-2b7f42a431d8",
+      "name": "Insert rows in a table",
+      "credentials": {
+        "mySql": {
+          "id": "wMVgEebpUeOMiEuq",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "ใช้ค้นหาข้อมูลเกี่ยวกับการเรียน หลักสูตร สาขาวิชา ค่าเทอม ปฏิทินการศึกษา รอบรับสมัคร เกณฑ์การรับสมัครเข้าศึกษา และวิชาเรียน/GE (Input argument: 'keyword')",
+        "operation": "executeQuery",
+        "query": "WITH search_data AS (\n    SELECT '{{$fromAI(\"keyword\")}}' COLLATE utf8mb4_general_ci AS kw \n)\n\nSELECT 'Degree' AS source, `สาขาวิชา` COLLATE utf8mb4_general_ci AS topic, \n       CONCAT('หลักสูตร: ', `สาขาวิชา`, ' (', IFNULL(`major_en`, '-'), ')\\n',\n              'ระดับ: ', IFNULL(`ระดับ`, '-'), ' (', IFNULL(`education_level_en`, '-'), ')\\n',\n              'วุฒิปริญญา: ', IFNULL(`วุฒิปริญญา`, '-'), ' (', IFNULL(`degree_name_en`, '-'), ')\\n',\n              'รายละเอียด: ', IFNULL(`description`, '-'), '\\n',\n              'ระยะเวลาเรียน: ', IFNULL(CAST(`ระยะเวลาเรียน (ปี)` AS CHAR), '-'), ' ปี\\n',\n              'หน่วยกิตรวม: ', IFNULL(CAST(`total_credits` AS CHAR), '-'), ' หน่วยกิต\\n',\n              'โครงสร้างหลักสูตร: ', IFNULL(`credit_structure`, '-'), '\\n',\n              'ค่าเทอม(ปกติ): ', IFNULL(CAST(`ค่าเทอม(ปกติ)` AS CHAR), '-'), ' บาท\\n',\n              'ค่าเทอม(พิเศษ): ', IFNULL(CAST(`ค่าเทอม(พิเศษ)` AS CHAR), '-'), ' บาท\\n',\n              'อาชีพ: ', IFNULL(`อาชีพที่แนะนำ`, '-'), '\\n',\n              'จุดเด่น: ', IFNULL(`Highlight_Subject`, '-')) COLLATE utf8mb4_general_ci AS context\nFROM `degree`\nJOIN search_data ON 1=1\nWHERE CONCAT_WS(' ', `สาขาวิชา`, `major_en`, `ระดับ`, `education_level_en`, `วุฒิปริญญา`, `degree_name_en`, `อาชีพที่แนะนำ`, `career_path_en`, `Highlight_Subject`, `highlight_subject_en`, `description`, `credit_structure`, 'สาขา หลักสูตร ปริญญา degree bachelor master phd ตรี โท เอก doctor ค่าเทอม ราคา price tuition') LIKE CONCAT('%', search_data.kw, '%')\n\nUNION ALL\n\nSELECT 'Transport', `Route_Name (สายรถ)` COLLATE utf8mb4_general_ci, \n       CONCAT('สายรถ: ', `Route_Name (สายรถ)`, ' (', IFNULL(`Route_Name_en`, '-'), ')\\n',\n              'สี: ', IFNULL(`Color (สี)`, '-'), ' (', IFNULL(`Color_en`, '-'), ')\\n',\n              'ผ่านจุด: ', IFNULL(`Key_Stops (จุดจอดสำคัญ)`, '-'), '\\n',\n              'เวลา: ', IFNULL(`Operating_Hours (เวลาเดินรถ)`, '-')) COLLATE utf8mb4_general_ci\nFROM `transport`\nJOIN search_data ON 1=1\nWHERE CONCAT_WS(' ', `Route_Name (สายรถ)`, `Route_Name_en`, `Color (สี)`, `Color_en`, `Key_Stops (จุดจอดสำคัญ)`, `Key_Stops_en`, `Operating_Hours (เวลาเดินรถ)`, 'สายรถ รถเมล์ ev bus') LIKE CONCAT('%', search_data.kw, '%')\n\nUNION ALL\n\nSELECT 'Clubs', `Club_Name (ชื่อชมรม)` COLLATE utf8mb4_general_ci, \n       CONCAT('ชมรม: ', `Club_Name (ชื่อชมรม)`, ' (', IFNULL(`club_name_en`, '-'), ')\\n',\n              'หมวดหมู่: ', IFNULL(`Category (หมวด)`, '-'), ' (', IFNULL(`category_en`, '-'), ')\\n',\n              'รายละเอียด: ', IFNULL(`Description (ทำอะไร)`, '-'), '\\n',\n              'ติดต่อ: ', IFNULL(`Contact (ติดต่อ)`, '-')) COLLATE utf8mb4_general_ci\nFROM `clubs`\nJOIN search_data ON 1=1\nWHERE CONCAT_WS(' ', `Club_Name (ชื่อชมรม)`, `club_name_en`, `Category (หมวด)`, `category_en`, `Description (ทำอะไร)`, `description_en`, 'ชมรม club กิจกรรม') LIKE CONCAT('%', search_data.kw, '%')\n\nUNION ALL\n\nSELECT 'GE_Course', `Course_Name` COLLATE utf8mb4_general_ci, \n       CONCAT('วิชา: ', `Course_Name`, '\\n',\n              'รหัส: ', IFNULL(CAST(`Course_Code` AS CHAR), '-'), '\\n',\n              'หมวด: ', IFNULL(`Category หมวด`, '-'), ' (', IFNULL(`Category_en`, '-'), ')\\n',\n              'หน่วยกิต: ', IFNULL(CAST(`หน่วยกิต` AS CHAR), '-'), '\\n',\n              'รายละเอียด: ', IFNULL(`Description`, '-')) COLLATE utf8mb4_general_ci\nFROM `ge_force`\nJOIN search_data ON 1=1\nWHERE CONCAT_WS(' ', `Course_Name`, `Course_Code`, `Category หมวด`, `Category_en`, `Description`, `Description_en`, 'วิชา ge แนะนำ ศึกษาทั่วไป') LIKE CONCAT('%', search_data.kw, '%')\n\nUNION ALL\n\nSELECT 'Personnel', `Name` COLLATE utf8mb4_general_ci, \n       CONCAT('ชื่อ: ', `Name`, ' (', IFNULL(`name_en`, '-'), ')\\n',\n              'ตำแหน่ง: ', IFNULL(`Position`, '-'), ' (', IFNULL(`position_en`, '-'), ')\\n',\n              'เบอร์ติดต่อ(Ext.): ', IFNULL(CAST(`Ext.` AS CHAR), '-'), '\\n',\n              'Email: ', IFNULL(`Email`, '-')) COLLATE utf8mb4_general_ci\nFROM `personnel`\nJOIN search_data ON 1=1\nWHERE CONCAT_WS(' ', `Name`, `name_en`, `Position`, `position_en`, `Email`, 'ติดต่อ contact เบอร์ โทร อาจารย์ บุคลากร staff') LIKE CONCAT('%', search_data.kw, '%')\n\nUNION ALL\n\nSELECT 'Departments', `Dept Name (ชื่อแผนก)` COLLATE utf8mb4_general_ci, \n       CONCAT('แผนก: ', `Dept Name (ชื่อแผนก)`, ' (', IFNULL(`dept_name_en`, '-'), ')\\n',\n              'สถานที่: ', IFNULL(`Location (สถานที่)`, '-'), ' (', IFNULL(`location_en`, '-'), ')\\n',\n              'ติดต่อ: ', IFNULL(`Contact (ติดต่อ)`, '-'), ' (', IFNULL(`contact_en`, '-'), ')') COLLATE utf8mb4_general_ci\nFROM `departments`\nJOIN search_data ON 1=1\nWHERE CONCAT_WS(' ', `Dept Name (ชื่อแผนก)`, `dept_name_en`, `Location (สถานที่)`, `location_en`, `Contact (ติดต่อ)`, `contact_en`, 'ติดต่อ contact เบอร์ โทร ห้อง') LIKE CONCAT('%', search_data.kw, '%')\n\nUNION ALL\n\nSELECT 'Q&A', IFNULL(`Topic (หัวข้อ)`, 'Q&A') COLLATE utf8mb4_general_ci, \n       CONCAT('คำถาม: ', IFNULL(`Question (คำถาม)`, '-'), '\\n',\n              'คำตอบ: ', IFNULL(`Answer (คำตอบ)`, '-'), '\\n',\n              'ลิงก์อ้างอิง: ', IFNULL(`Action_Link`, '-')) COLLATE utf8mb4_general_ci\nFROM `q&a_student`\nJOIN search_data ON 1=1\nWHERE CONCAT_WS(' ', `Topic (หัวข้อ)`, `Topic_en`, `Question (คำถาม)`, `Question_en`, `Answer (คำตอบ)`, `Answer_en`, 'กฎ ระเบียบ เครื่องแบบ แต่งกาย ทรงผม สีผม กระโปรง รองเท้า rule uniform q&a') LIKE CONCAT('%', search_data.kw, '%')\n\nUNION ALL\n\nSELECT 'Study_Plan', `Course_Name (ชื่อวิชา)` COLLATE utf8mb4_general_ci, \n       CONCAT('วิชา: ', `Course_Name (ชื่อวิชา)`, ' (', IFNULL(`Course_Code (รหัสวิชา)`, '-'), ')\\n',\n              'สาขา: ', IFNULL(`Major (สาขา)`, '-'), '\\n',\n              'หมวด: ', IFNULL(`Category (หมวด)`, '-'), '\\n',\n              'เทอมที่เรียน: ', IFNULL(`Semester (เทอม)`, '-'), '\\n',\n              'หน่วยกิต: ', IFNULL(CAST(`Credits (หน่วยกิต)` AS CHAR), '-'), '\\n',\n              'คำแนะนำ: ', IFNULL(`Note (คำแนะนำ)`, '-')) COLLATE utf8mb4_general_ci\nFROM `study_plan`\nJOIN search_data ON 1=1\nWHERE CONCAT_WS(' ', `Course_Name (ชื่อวิชา)`, `Course_Code (รหัสวิชา)`, `Major (สาขา)`, `Major_en`, `Category (หมวด)`, `Note (คำแนะนำ)`, 'แผนการเรียน วิชาเรียน study plan') LIKE CONCAT('%', search_data.kw, '%')\n\nUNION ALL\n\nSELECT 'Scholarship', `Scholar Name (ชื่อทุน)` COLLATE utf8mb4_general_ci, \n       CONCAT('ทุน: ', `Scholar Name (ชื่อทุน)`, ' (', IFNULL(`scholar_name_en`, '-'), ')\\n',\n              'รายละเอียด: ', IFNULL(`Details (รายละเอียด)`, '-'), '\\n',\n              'ติดต่อ: ', IFNULL(`Contact (ติดต่อ)`, '-')) COLLATE utf8mb4_general_ci\nFROM `scholar`\nJOIN search_data ON 1=1\nWHERE CONCAT_WS(' ', `Scholar Name (ชื่อทุน)`, `scholar_name_en`, `Details (รายละเอียด)`, `details_en`, 'ทุน ทุนการศึกษา กยศ scholarship loan') LIKE CONCAT('%', search_data.kw, '%')\n\nUNION ALL\n\nSELECT 'Facilities', `Facility_Name (ชื่อสถานที่)` COLLATE utf8mb4_general_ci, \n       CONCAT('สถานที่: ', `Facility_Name (ชื่อสถานที่)`, ' (', IFNULL(`Facility_Name_en`, '-'), ')\\n',\n              'พิกัด: ', IFNULL(`Location (พิกัด)`, '-'), '\\n',\n              'รายละเอียด: ', IFNULL(`Description (รายละเอียด)`, '-'), '\\n',\n              'การจอง: ', IFNULL(`Booking (การจอง)`, '-')) COLLATE utf8mb4_general_ci\nFROM `facilities`\nJOIN search_data ON 1=1\nWHERE CONCAT_WS(' ', `Facility_Name (ชื่อสถานที่)`, `Facility_Name_en`, `Location (พิกัด)`, `Description (รายละเอียด)`, `Booking (การจอง)`, 'สถานที่ ห้อง ห้องสมุด คอมพิวเตอร์ จองห้อง facility') LIKE CONCAT('%', search_data.kw, '%')\n\nUNION ALL\n\nSELECT 'News', `title` COLLATE utf8mb4_general_ci, \n       CONCAT('หัวข้อข่าว: ', `title`, '\\n',\n              'รายละเอียด: ', IFNULL(`content`, '-'), '\\n',\n              'หมวดหมู่: ', IFNULL(`category`, '-'), '\\n',\n              'วันที่ประกาศ: ', IFNULL(DATE_FORMAT(`publish_date`, '%d/%m/%Y'), '-')) COLLATE utf8mb4_general_ci\nFROM `news`\nJOIN search_data ON 1=1\nWHERE CONCAT_WS(' ', `title`, `title_en`, `content`, `content_en`, `category`, `category_en`, 'ข่าว ประกาศ news update') LIKE CONCAT('%', search_data.kw, '%')\n\nUNION ALL\n\nSELECT 'Activities', `กิจกรรมในปี` COLLATE utf8mb4_general_ci, \n       CONCAT('กิจกรรม: ', `กิจกรรมในปี`, ' (', IFNULL(`Activity_Name_en`, '-'), ')\\n',\n              'เดือนที่จัด: ', IFNULL(`Month (เดือนที่จัด)`, '-'), '\\n',\n              'ผู้จัด: ', IFNULL(`Organizer (ผู้จัด)`, '-'), '\\n',\n              'รายละเอียด: ', IFNULL(`Details`, '-')) COLLATE utf8mb4_general_ci\nFROM `student_activities`\nJOIN search_data ON 1=1\nWHERE CONCAT_WS(' ', `กิจกรรมในปี`, `Activity_Name_en`, `Month (เดือนที่จัด)`, `Organizer (ผู้จัด)`, `Details`, `Details_en`, 'กิจกรรม รับน้อง activity') LIKE CONCAT('%', search_data.kw, '%')\n\nUNION ALL\n\nSELECT 'Calendar', `event_name` COLLATE utf8mb4_general_ci, \n       CONCAT('ปฏิทินกิจกรรม: ', `event_name`, ' (', IFNULL(`event_name_en`, '-'), ')\\n',\n              'ปีการศึกษา: ', IFNULL(`academic_year`, '-'), '\\n',\n              'หมวดหมู่: ', IFNULL(`category`, '-'), '\\n',\n              'ช่วงเวลา: ', IFNULL(CAST(`start_date` AS CHAR), '-'), ' ถึง ', IFNULL(CAST(`end_date` AS CHAR), '-'), '\\n',\n              'รายละเอียด: ', IFNULL(`description`, '-')) COLLATE utf8mb4_general_ci\nFROM `academic_calendar`\nJOIN search_data ON 1=1\nWHERE CONCAT_WS(' ', `event_name`, `event_name_en`, `category`, `category_en`, `description`, `description_en`, 'ปฏิทิน วันหยุด สอบ เปิดเทอม ปิดเทอม calendar') LIKE CONCAT('%', search_data.kw, '%')\n\nUNION ALL\n\nSELECT 'Admission_Rounds', `round_name` COLLATE utf8mb4_general_ci, \n       CONCAT('รอบรับสมัคร: ', `round_name`, ' (', IFNULL(`round_name_en`, '-'), ')\\n',\n              'วันเปิดรับ: ', IFNULL(CAST(`open_date` AS CHAR), '-'), ' ถึง ', IFNULL(CAST(`close_date` AS CHAR), '-'), '\\n',\n              'วันประกาศผล: ', IFNULL(CAST(`announcement_date` AS CHAR), '-'), '\\n',\n              'รายละเอียด: ', IFNULL(`description`, '-'), '\\n',\n              'ลิงก์รับสมัคร: ', IFNULL(`url_register`, '-')) COLLATE utf8mb4_general_ci\nFROM `admission_rounds`\nJOIN search_data ON 1=1\nWHERE CONCAT_WS(' ', `round_name`, `round_name_en`, `description`, `description_en`, 'สมัครเรียน รับสมัคร tcas portfolio quota admission') LIKE CONCAT('%', search_data.kw, '%')\n\nUNION ALL\n\nSELECT 'Admission_Criteria', CONCAT('เกณฑ์รับสมัคร (', IFNULL(d.`สาขาวิชา`, ''), ')') COLLATE utf8mb4_general_ci, \n       CONCAT('สาขาวิชา: ', IFNULL(d.`สาขาวิชา`, '-'), '\\n',\n              'รอบที่เปิดรับ: ', IFNULL(c.`round`, '-'), '\\n',\n              'GPAX ขั้นต่ำ: ', IFNULL(CAST(c.`gpa_min` AS CHAR), '-'), '\\n',\n              'สัดส่วนคะแนน: ', IFNULL(c.`score_weights`, '-'), '\\n',\n              'ข้อกำหนดแฟ้มสะสมผลงาน: ', IFNULL(c.`portfolio_req`, '-')) COLLATE utf8mb4_general_ci\nFROM `admission_criteria` c\nLEFT JOIN `degree` d ON c.degree_id = d.id\nJOIN search_data ON 1=1\nWHERE CONCAT_WS(' ', d.`สาขาวิชา`, d.`major_en`, c.`round`, c.`round_en`, c.`score_weights`, c.`score_weights_en`, c.`portfolio_req`, 'เกณฑ์ คะแนน admission criteria สัดส่วน') LIKE CONCAT('%', search_data.kw, '%')\n\nUNION ALL\n\nSELECT 'Faculty_Info', `topic` COLLATE utf8mb4_general_ci, \n       CONCAT('หัวข้อ: ', `topic`, ' (', IFNULL(`topic_en`, '-'), ')\\n',\n              'ข้อมูล: ', IFNULL(`content`, '-')) COLLATE utf8mb4_general_ci\nFROM `faculty_info`\nJOIN search_data ON 1=1\nWHERE CONCAT_WS(' ', `topic`, `topic_en`, `content`, `content_en`, 'ข้อมูลคณะ ประวัติ วิสัยทัศน์ history vision about') LIKE CONCAT('%', search_data.kw, '%')\n\nUNION ALL\n\nSELECT 'Forms', `form_name` COLLATE utf8mb4_general_ci, \n       CONCAT('แบบฟอร์ม: ', `form_name`, ' (', IFNULL(`form_name_en`, '-'), ')\\n',\n              'หมวดหมู่: ', IFNULL(`category`, '-'), '\\n',\n              'ประเภทไฟล์: ', IFNULL(`file_type`, '-'), '\\n',\n              'ลิงก์ดาวน์โหลด: ', IFNULL(`download_url`, '-')) COLLATE utf8mb4_general_ci\nFROM `faculty_forms`\nJOIN search_data ON 1=1\nWHERE CONCAT_WS(' ', `form_name`, `form_name_en`, `category`, `category_en`, 'ฟอร์ม คำร้อง ดาวน์โหลด เอกสาร form download') LIKE CONCAT('%', search_data.kw, '%')\n\nUNION ALL\n\nSELECT 'Internship', `Company_Name (ชื่อบริษัท)` COLLATE utf8mb4_general_ci, \n       CONCAT('บริษัท: ', `Company_Name (ชื่อบริษัท)`, '\\n',\n              'เหมาะกับสาขา: ', IFNULL(`Category (เหมาะกับสาขา)`, '-'), '\\n',\n              'โซนที่ตั้ง: ', IFNULL(`Location_Zone (โซนที่ตั้ง)`, '-'), '\\n',\n              'ตำแหน่งที่รับ: ', IFNULL(`Roles (ตำแหน่งที่รับ)`, '-'), '\\n',\n              'เบี้ยเลี้ยง: ', IFNULL(`Allowance (เบี้ยเลี้ยง)`, '-'), '\\n',\n              'ช่องทางติดต่อ/สมัคร: ', IFNULL(`Contact_Link (ช่องทางสมัคร)`, '-')) COLLATE utf8mb4_general_ci\nFROM `internship_companies`\nJOIN search_data ON 1=1\nWHERE CONCAT_WS(' ', `Company_Name (ชื่อบริษัท)`, `Category (เหมาะกับสาขา)`, `Category_en`, `Location_Zone (โซนที่ตั้ง)`, `Roles (ตำแหน่งที่รับ)`, 'ฝึกงาน สหกิจ บริษัท งาน internship job') LIKE CONCAT('%', search_data.kw, '%')\n\nUNION ALL\n\nSELECT 'Emergency', `Service_Name (ชื่อหน่วยงาน)` COLLATE utf8mb4_general_ci, \n       CONCAT('บริการฉุกเฉิน: ', `Service_Name (ชื่อหน่วยงาน)`, ' (', IFNULL(`Service_Name_en`, '-'), ')\\n',\n              'เบอร์โทร: ', IFNULL(`Phone (เบอร์โทร)`, '-'), '\\n',\n              'สถานที่: ', IFNULL(`Location (พิกัด)`, '-'), '\\n',\n              'เวลาทำการ: ', IFNULL(`Open_Hours (เวลาทำการ)`, '-')) COLLATE utf8mb4_general_ci\nFROM `emergency_contact`\nJOIN search_data ON 1=1\nWHERE CONCAT_WS(' ', `Service_Name (ชื่อหน่วยงาน)`, `Service_Name_en`, `Category (หมวดหมู่)`, `Category_en`, 'ฉุกเฉิน ด่วน ตำรวจ พยาบาล รปภ emergency help') LIKE CONCAT('%', search_data.kw, '%')\n\nUNION ALL\n\nSELECT 'Dictionary', `Slang (คำศัพท์/ชื่อย่อ)` COLLATE utf8mb4_general_ci, \n       CONCAT('คำศัพท์/ชื่อย่อ: ', `Slang (คำศัพท์/ชื่อย่อ)`, '\\n',\n              'ชื่อทางการ: ', IFNULL(`Official_Name (ชื่อทางการ)`, '-'), ' (', IFNULL(`Official_Name_en`, '-'), ')\\n',\n              'ความหมาย: ', IFNULL(`Meaning (ความหมาย/บริบท)`, '-')) COLLATE utf8mb4_general_ci\nFROM `mbs_dictionary`\nJOIN search_data ON 1=1\nWHERE CONCAT_WS(' ', `Slang (คำศัพท์/ชื่อย่อ)`, `Official_Name (ชื่อทางการ)`, `Official_Name_en`, `Meaning (ความหมาย/บริบท)`, `Meaning_en`, 'แปล คำย่อ ศัพท์ dictionary slang') LIKE CONCAT('%', search_data.kw, '%')\n\nUNION ALL\n\nSELECT 'Registration_Manual', `Problem (ปัญหา)` COLLATE utf8mb4_general_ci, \n       CONCAT('ปัญหาเกี่ยวกับการลงทะเบียน: ', `Problem (ปัญหา)`, ' (', IFNULL(`Problem_en`, '-'), ')\\n',\n              'วิธีแก้ไข: ', IFNULL(`Solution_Step (วิธีแก้ปัญหา)`, '-'), '\\n',\n              'หมายเหตุ: ', IFNULL(`Note (หมายเหตุ)`, '-')) COLLATE utf8mb4_general_ci\nFROM `reg_manual`\nJOIN search_data ON 1=1\nWHERE CONCAT_WS(' ', `Problem (ปัญหา)`, `Problem_en`, `Solution_Step (วิธีแก้ปัญหา)`, `Solution_Step_en`, 'ลงทะเบียน ทะเบียน จ่ายค่าเทอม reg manual') LIKE CONCAT('%', search_data.kw, '%')\n\nUNION ALL\n\nSELECT 'Social_Media', `Name (ชื่อเพจ/บัญชี)` COLLATE utf8mb4_general_ci, \n       CONCAT('ช่องทางติดตาม: ', `Name (ชื่อเพจ/บัญชี)`, ' (', IFNULL(`Name_en`, '-'), ')\\n',\n              'แพลตฟอร์ม: ', IFNULL(`Channel (ช่องทาง)`, '-'), '\\n',\n              'ลิงก์: ', IFNULL(`Link`, '-')) COLLATE utf8mb4_general_ci\nFROM `social_media`\nJOIN search_data ON 1=1\nWHERE CONCAT_WS(' ', `Name (ชื่อเพจ/บัญชี)`, `Name_en`, `Channel (ช่องทาง)`, `Channel_en`, 'เพจ เฟสบุ๊ค facebook fb ig line youtube social') LIKE CONCAT('%', search_data.kw, '%');",
+        "options": {}
+      },
+      "id": "e97bbb48-301d-4f77-9fe6-4cc6ac5cbfb0",
+      "position": [
+        368,
+        208
+      ],
+      "type": "n8n-nodes-base.mySqlTool",
+      "typeVersion": 2.5,
+      "name": "Tool_Academics",
+      "credentials": {
+        "mySql": {
+          "id": "wMVgEebpUeOMiEuq",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "ใช้ค้นหาข้อมูลเกี่ยวกับ ชีวิตนิสิต สายรถราง/รถเมล์ ชมรม กิจกรรมนิสิต สถานที่ต่างๆ ข้อมูลคณะ และข่าวสาร (Input argument: 'keyword')",
+        "operation": "executeQuery",
+        "query": "WITH search_data AS (\n    SELECT '{{$fromAI(\"keyword\")}}' COLLATE utf8mb4_general_ci AS kw \n)\nSELECT 'Transport' AS source, `Route_Name (สายรถ)` COLLATE utf8mb4_general_ci AS topic, CONCAT('สายรถ: ', `Route_Name (สายรถ)`, ' (', IFNULL(`Color (สี)`, '-'), ')\\n', 'ผ่านจุด: ', IFNULL(`Key_Stops (จุดจอดสำคัญ)`, '-'), '\\n', 'เวลา: ', IFNULL(`Operating_Hours (เวลาเดินรถ)`, '-')) COLLATE utf8mb4_general_ci AS context FROM `transport` JOIN search_data ON 1=1 WHERE CONCAT_WS(' ', `Route_Name (สายรถ)`, `Key_Stops (จุดจอดสำคัญ)`, 'สายรถ รถเมล์ ev bus รถราง') LIKE CONCAT('%', search_data.kw, '%')\nUNION ALL\nSELECT 'Clubs', `Club_Name (ชื่อชมรม)` COLLATE utf8mb4_general_ci, CONCAT('ชมรม: ', `Club_Name (ชื่อชมรม)`, '\\n', 'หมวด: ', IFNULL(`Category (หมวด)`, '-'), '\\n', 'รายละเอียด: ', IFNULL(`Description (ทำอะไร)`, '-'), '\\n', 'ติดต่อ: ', IFNULL(`Contact (ติดต่อ)`, '-')) COLLATE utf8mb4_general_ci FROM `clubs` JOIN search_data ON 1=1 WHERE CONCAT_WS(' ', `Club_Name (ชื่อชมรม)`, `Description (ทำอะไร)`, 'ชมรม club กิจกรรม') LIKE CONCAT('%', search_data.kw, '%')\nUNION ALL\nSELECT 'Facilities', `Facility_Name (ชื่อสถานที่)` COLLATE utf8mb4_general_ci, CONCAT('สถานที่: ', `Facility_Name (ชื่อสถานที่)`, '\\n', 'พิกัด: ', IFNULL(`Location (พิกัด)`, '-'), '\\n', 'รายละเอียด: ', IFNULL(`Description (รายละเอียด)`, '-'), '\\n', 'การจอง: ', IFNULL(`Booking (การจอง)`, '-')) COLLATE utf8mb4_general_ci FROM `facilities` JOIN search_data ON 1=1 WHERE CONCAT_WS(' ', `Facility_Name (ชื่อสถานที่)`, `Location (พิกัด)`, `Description (รายละเอียด)`, 'สถานที่ ห้อง ห้องสมุด') LIKE CONCAT('%', search_data.kw, '%')\nUNION ALL\nSELECT 'Activities', `กิจกรรมในปี` COLLATE utf8mb4_general_ci, CONCAT('กิจกรรม: ', `กิจกรรมในปี`, '\\n', 'เดือน: ', IFNULL(`Month (เดือนที่จัด)`, '-'), '\\n', 'รายละเอียด: ', IFNULL(`Details`, '-')) COLLATE utf8mb4_general_ci FROM `student_activities` JOIN search_data ON 1=1 WHERE CONCAT_WS(' ', `กิจกรรมในปี`, `Details`, 'กิจกรรม รับน้อง') LIKE CONCAT('%', search_data.kw, '%')\nUNION ALL\nSELECT 'Faculty_Info', `topic` COLLATE utf8mb4_general_ci, CONCAT('หัวข้อ: ', `topic`, '\\n', 'รายละเอียด: ', IFNULL(`content`, '-')) COLLATE utf8mb4_general_ci FROM `faculty_info` JOIN search_data ON 1=1 WHERE CONCAT_WS(' ', `topic`, `content`, 'ข้อมูลคณะ ประวัติ วิสัยทัศน์') LIKE CONCAT('%', search_data.kw, '%')\nUNION ALL\nSELECT 'News', `title` COLLATE utf8mb4_general_ci, CONCAT('ข่าว: ', `title`, '\\n', 'วันที่: ', IFNULL(DATE_FORMAT(`publish_date`, '%d/%m/%Y'), '-'), '\\n', 'รายละเอียด: ', IFNULL(`content`, '-'), '\\n', 'หมวดหมู่: ', IFNULL(`category`, '-')) COLLATE utf8mb4_general_ci FROM `news` JOIN search_data ON 1=1 WHERE CONCAT_WS(' ', `title`, `category`, `content`) LIKE CONCAT('%', search_data.kw, '%');",
+        "options": {}
+      },
+      "id": "ac0f2e3d-49ac-4884-a85c-58b630e42568",
+      "position": [
+        528,
+        208
+      ],
+      "type": "n8n-nodes-base.mySqlTool",
+      "typeVersion": 2.5,
+      "name": "Tool_StudentLife",
+      "credentials": {
+        "mySql": {
+          "id": "wMVgEebpUeOMiEuq",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "ใช้ค้นหาข้อมูลเกี่ยวกับการติดต่อ เบอร์โทร แผนก บุคลากร ทุนการศึกษา ที่ฝึกงาน กรณีฉุกเฉิน และโซเชียลมีเดียเพจต่างๆ (Input argument: 'keyword')",
+        "operation": "executeQuery",
+        "query": "WITH search_data AS (\n    SELECT '{{$fromAI(\"keyword\")}}' COLLATE utf8mb4_general_ci AS kw \n)\nSELECT 'Personnel' AS source, `Name` COLLATE utf8mb4_general_ci AS topic, CONCAT('ชื่อ: ', `Name`, '\\n', 'ตำแหน่ง: ', IFNULL(`Position`, '-'), '\\n', 'โทร(Ext.): ', IFNULL(CAST(`Ext.` AS CHAR), '-'), '\\n', 'Email: ', IFNULL(`Email`, '-')) COLLATE utf8mb4_general_ci AS context FROM `personnel` JOIN search_data ON 1=1 WHERE CONCAT_WS(' ', `Name`, `Position`, 'อาจารย์ ติดต่อ บุคลากร') LIKE CONCAT('%', search_data.kw, '%')\nUNION ALL\nSELECT 'Departments', `Dept Name (ชื่อแผนก)` COLLATE utf8mb4_general_ci, CONCAT('แผนก: ', `Dept Name (ชื่อแผนก)`, '\\n', 'สถานที่: ', IFNULL(`Location (สถานที่)`, '-'), '\\n', 'โทร: ', IFNULL(`Contact (ติดต่อ)`, '-')) COLLATE utf8mb4_general_ci FROM `departments` JOIN search_data ON 1=1 WHERE CONCAT_WS(' ', `Dept Name (ชื่อแผนก)`, `Location (สถานที่)`, `Contact (ติดต่อ)`, 'แผนก ติดต่อ เบอร์') LIKE CONCAT('%', search_data.kw, '%')\nUNION ALL\nSELECT 'Emergency', `Service_Name (ชื่อหน่วยงาน)` COLLATE utf8mb4_general_ci, CONCAT('บริการฉุกเฉิน: ', `Service_Name (ชื่อหน่วยงาน)`, '\\n', 'เบอร์โทร: ', IFNULL(`Phone (เบอร์โทร)`, '-'), '\\n', 'พิกัด: ', IFNULL(`Location (พิกัด)`, '-')) COLLATE utf8mb4_general_ci FROM `emergency_contact` JOIN search_data ON 1=1 WHERE CONCAT_WS(' ', `Service_Name (ชื่อหน่วยงาน)`, `Category (หมวดหมู่)`, 'ฉุกเฉิน ด่วน พยาบาล') LIKE CONCAT('%', search_data.kw, '%')\nUNION ALL\nSELECT 'Scholar', `Scholar Name (ชื่อทุน)` COLLATE utf8mb4_general_ci, CONCAT('ทุน: ', `Scholar Name (ชื่อทุน)`, '\\n', 'รายละเอียด: ', IFNULL(`Details (รายละเอียด)`, '-'), '\\n', 'ติดต่อ: ', IFNULL(`Contact (ติดต่อ)`, '-')) COLLATE utf8mb4_general_ci FROM `scholar` JOIN search_data ON 1=1 WHERE CONCAT_WS(' ', `Scholar Name (ชื่อทุน)`, `Details (รายละเอียด)`, 'ทุน กยศ กรอ') LIKE CONCAT('%', search_data.kw, '%')\nUNION ALL\nSELECT 'Internship', `Company_Name (ชื่อบริษัท)` COLLATE utf8mb4_general_ci, CONCAT('บริษัท: ', `Company_Name (ชื่อบริษัท)`, '\\n', 'เหมาะกับ: ', IFNULL(`Category (เหมาะกับสาขา)`, '-'), '\\n', 'ตำแหน่ง: ', IFNULL(`Roles (ตำแหน่งที่รับ)`, '-'), '\\n', 'เบี้ยเลี้ยง: ', IFNULL(`Allowance (เบี้ยเลี้ยง)`, '-'), '\\n', 'สมัคร: ', IFNULL(`Contact_Link (ช่องทางสมัคร)`, '-')) COLLATE utf8mb4_general_ci FROM `internship_companies` JOIN search_data ON 1=1 WHERE CONCAT_WS(' ', `Company_Name (ชื่อบริษัท)`, `Category (เหมาะกับสาขา)`, `Roles (ตำแหน่งที่รับ)`, 'ฝึกงาน สหกิจ') LIKE CONCAT('%', search_data.kw, '%')\nUNION ALL\nSELECT 'Social', `Name (ชื่อเพจ/บัญชี)` COLLATE utf8mb4_general_ci, CONCAT('เพจ: ', `Name (ชื่อเพจ/บัญชี)`, '\\n', 'แพลตฟอร์ม: ', IFNULL(`Channel (ช่องทาง)`, '-'), '\\n', 'ลิงก์: ', IFNULL(`Link`, '-')) COLLATE utf8mb4_general_ci FROM `social_media` JOIN search_data ON 1=1 WHERE CONCAT_WS(' ', `Name (ชื่อเพจ/บัญชี)`, `Channel (ช่องทาง)`, 'เพจ facebook fb ig') LIKE CONCAT('%', search_data.kw, '%');",
+        "options": {}
+      },
+      "id": "a025cf8d-0b9e-4a51-b837-13f6620f30a8",
+      "position": [
+        704,
+        208
+      ],
+      "type": "n8n-nodes-base.mySqlTool",
+      "typeVersion": 2.5,
+      "name": "Tool_ContactSupport",
+      "credentials": {
+        "mySql": {
+          "id": "wMVgEebpUeOMiEuq",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "ใช้ค้นหาข้อมูลเกี่ยวกับ กฎระเบียบ การแต่งกาย ทรงผม Q&A คู่มือและวิธีแก้ปัญหาลงทะเบียน คำศัพท์เฉพาะ(Slang) และโหลดแบบฟอร์มต่างๆ (Input argument: 'keyword')",
+        "operation": "executeQuery",
+        "query": "WITH search_data AS (\n    SELECT '{{$fromAI(\"keyword\")}}' COLLATE utf8mb4_general_ci AS kw \n)\nSELECT 'Q&A' AS source, IFNULL(`Topic (หัวข้อ)`, 'Q&A') COLLATE utf8mb4_general_ci AS topic, CONCAT('คำถาม: ', IFNULL(`Question (คำถาม)`, '-'), '\\n', 'คำตอบ: ', IFNULL(`Answer (คำตอบ)`, '-'), '\\n', 'ลิงก์: ', IFNULL(`Action_Link`, '-')) COLLATE utf8mb4_general_ci AS context FROM `q&a_student` JOIN search_data ON 1=1 WHERE CONCAT_WS(' ', `Topic (หัวข้อ)`, `Question (คำถาม)`, `Answer (คำตอบ)`, 'กฎ ระเบียบ แต่งกาย ทรงผม สีผม รองเท้า') LIKE CONCAT('%', search_data.kw, '%')\nUNION ALL\nSELECT 'Manual', `Problem (ปัญหา)` COLLATE utf8mb4_general_ci, CONCAT('ปัญหา: ', `Problem (ปัญหา)`, '\\n', 'วิธีแก้: ', IFNULL(`Solution_Step (วิธีแก้ปัญหา)`, '-'), '\\n', 'หมายเหตุ: ', IFNULL(`Note (หมายเหตุ)`, '-')) COLLATE utf8mb4_general_ci FROM `reg_manual` JOIN search_data ON 1=1 WHERE CONCAT_WS(' ', `Problem (ปัญหา)`, `Solution_Step (วิธีแก้ปัญหา)`, 'ลงทะเบียน reg จ่ายค่าเทอม') LIKE CONCAT('%', search_data.kw, '%')\nUNION ALL\nSELECT 'Dictionary', `Slang (คำศัพท์/ชื่อย่อ)` COLLATE utf8mb4_general_ci, CONCAT('ศัพท์: ', `Slang (คำศัพท์/ชื่อย่อ)`, '\\n', 'ชื่อทางการ: ', IFNULL(`Official_Name (ชื่อทางการ)`, '-'), '\\n', 'ความหมาย: ', IFNULL(`Meaning (ความหมาย/บริบท)`, '-')) COLLATE utf8mb4_general_ci FROM `mbs_dictionary` JOIN search_data ON 1=1 WHERE CONCAT_WS(' ', `Slang (คำศัพท์/ชื่อย่อ)`, `Official_Name (ชื่อทางการ)`, `Meaning (ความหมาย/บริบท)`, 'แปล คำย่อ') LIKE CONCAT('%', search_data.kw, '%')\nUNION ALL\nSELECT 'Downloads', `form_name` COLLATE utf8mb4_general_ci, CONCAT('แบบฟอร์ม: ', `form_name`, '\\n', 'ลิงก์โหลด: ', IFNULL(`download_url`, '-')) COLLATE utf8mb4_general_ci FROM `faculty_forms` JOIN search_data ON 1=1 WHERE CONCAT_WS(' ', `form_name`, 'ฟอร์ม เอกสาร ดาวน์โหลด') LIKE CONCAT('%', search_data.kw, '%');",
+        "options": {}
+      },
+      "id": "e1ec1f81-ea18-4c07-a676-6f30befd64fb",
+      "position": [
+        880,
+        208
+      ],
+      "type": "n8n-nodes-base.mySqlTool",
+      "typeVersion": 2.5,
+      "name": "Tool_RulesManuals",
+      "credentials": {
+        "mySql": {
+          "id": "wMVgEebpUeOMiEuq",
+          "name": "MySQL account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "When chat message received": [
+      {
+        "json": {
+          "message": "สวัสดีค่า",
+          "sessionId": "user_zeumpcuba"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Insert rows in a table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert rows in a table": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool_Academics": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool_StudentLife": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool_ContactSupport": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool_RulesManuals": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "08bd86ae-c2e9-4d1b-b568-1c72949fe8b4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c91e945b8da0f4515be7240a891bfb2df093c3de43c8384e0d28a161a55f6b33"
+  },
+  "id": "C1CLtzshAtlp1SbL",
+  "tags": []
+}
